@@ -1,0 +1,46 @@
+# Node.js dependencies
+node_modules/
+
+# Dependency lockfiles backups (we keep the real lockfiles)
+package-lock*.json.*
+yarn.lock*
+pnpm-lock.yaml*
+
+# Build outputs
+dist/
+build/
+out/
+
+# Tailwind / PostCSS cache
+.cache/
+*.css.map
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Coverage/test outputs
+coverage/
+*.lcov
+
+# Optional: environment config
+.env
+.env.local
+
+# OS & IDE
+*.iml
+
+# Builds (if you add tooling later)
+EOF

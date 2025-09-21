@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:https="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>Island Survival Game</title>
+    <script defer src="main.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="src/input.css">
+</head>
+<body class="bg-neutral-900">
+<!-- toast / gameplay message -->
+<div id="msg"
+     class="hidden fixed top-4 left-1/2 transform -translate-x-1/2
+              bg-black/80 text-white text-sm rounded px-4 py-2 shadow-lg z-50">
+</div>
+<div id="game-over"
+     class="hidden fixed inset-0 flex items-center justify-center bg-black/70 z-50">
+    <div class="bg-white rounded-lg shadow-lg p-6 max-w-sm text-center">
+        <h2 class="text-xl font-bold mb-4">💀 Game Over</h2>
+        <p id="game-over-message" class="mb-4">You have perished on the island…</p>
+
+        <!-- Scoreboard -->
+        <div class="mt-2 text-sm text-left bg-neutral-50 rounded border p-3">
+            <div class="flex justify-between">
+                <span>Actions this run:</span>
+                <span id="score-actions" class="font-semibold">0</span>
+            </div>
+            <div class="flex justify-between">
+                <span>Best actions survived:</span>
+                <span id="score-best" class="font-semibold">0</span>
+            </div>
+        </div>
+
+        <button id="btn-restart"
+                class="mt-4 bg-red-500 hover:bg-red-600 text-white rounded-md px-4 py-2">
+            Restart Game
+        </button>
+    </div>
+</div>
+
+<div class="grid grid-cols-3 gap-1.5 p-1.5">
+
+    <!-- Survivor section -->
+    <section class="col-span-2 bg-lime-800 rounded-md p-3">
+        <div class="grid gap-6 md:grid-cols-[16rem_1fr_12rem] items-start">
+            <!-- Survivor 'left'-->
+            <div class="flex flex-col items-center text-center">
+                <h2 class="text-2xl font-bold text-black mb-3">Survivor</h2>
+                <!-- image -->
+                <img
+                        class="w-56 h-56 object-contain rounded-full border-2 border-black"
+                        src="https://cdn.glitch.global/4ab89df4-051b-4f6c-b564-2317ed5cc084/Survivor.png?v=1729673697126"
+                        alt="Survivor"
+                />
+                <!-- Energy bar -->
+                <div class="w-56 mt-4" aria-label="Energy">
+                    <div class="flex justify-center mb-1">
+                        <span>💪</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5" role="progressbar"
+                         aria-valuemin="0" aria-valuemax="100" aria-valuenow="45">
+                        <div id="energy-bar" class="bg-green-500 h-2.5 rounded-full" style="width:45%;"></div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- Survivor 'middle'-->
+            <div class="justify-self-center text-center max-w-xs w-full
+            md:justify-self-start md:text-left md:self-center">
+                <!-- <h3 class="text-lg font-semibold mb-2">Resources</h3> -->
+                <!-- buttons -->
+                <div class="justify-self-center text-center max-w-xs
+            md:justify-self-start md:text-left">
+                    <ul>
+                        <li class="flex items-center">
+                            <span class="text-lg px-2">🍖</span>
+                            <span> : </span>
+                            <span id="food-count" class="px-2">30</span>
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-lg px-2">🥥</span>
+                            <span> : </span>
+                            <span id="vines-count" class="px-2">10</span>
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-lg px-2">🪨</span>
+                            <span> : </span>
+                            <span id="stone-count" class="px-2">20</span>
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-lg px-2">🪵</span>
+                            <span> : </span>
+                            <span id="wood-count" class="px-2">20</span>
+                        </li>
+                        <li id="rare-obsidian-row" class="hidden flex items-center">
+                            <span class="text-lg px-2">🌑</span>
+                            <span> : </span>
+                            <span id="obsidian-count" class="px-2">0</span>
+                        </li>
+                        <li id="rare-fang-row" class="hidden flex items-center">
+                            <span class="text-lg px-2">🦴</span>
+                            <span> : </span>
+                            <span id="fang-count" class="px-2">0</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Survivor 'right'-->
+            <div class="justify-self-center text-center max-w-xs w-full
+            md:justify-self-start md:text-left md:self-center">
+                <!-- <h3 class="text-lg font-semibold mb-2">Tools</h3> -->
+                <!-- tools inventory list? -->
+                <p id="tools-empty" class="text-sm text-black/80 bg-lime-900/40 rounded-md px-3 py-2 disabled">
+                    No tools crafted yet!
+                </p>
+                <ul id="tools-list" class="mt-2 space-y-2 md:space-y-0 md:grid md:grid-cols-1 md:gap-2">
+                    <!-- JS should render populated tools here(?)-->
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Actions section -->
+    <section class="bg-violet-400 rounded-md p-4 flex flex-col items-center justify-center">
+        <h2 class="font-bold text-white text-center mb-4">Actions</h2>
+
+        <!-- buttons -->
+        <div class="grid grid-cols-[auto_auto] gap-x-2 gap-y-3 justify-center">
+            <button id="btn-hunt" class="bg-red-500 hover:bg-red-600 text-black rounded-xl shadow-md border-2 border-black py-2 w-24 md:w-32">Hunt</button>
+            <span class="text-xl self-center">🍖</span>
+
+            <button id="btn-gather" class="bg-red-500 hover:bg-red-600 text-black rounded-xl shadow-md border-2 border-black py-2 w-24 md:w-32">Gather</button>
+            <span class="text-xl self-center">🥥🪨🪵</span>
+
+            <button id="btn-rest" class="bg-red-500 hover:bg-red-600 text-black rounded-xl shadow-md border-2 border-black py-2 w-24 md:w-32">Rest</button>
+            <span class="text-xl self-center">💪🏼</span>
+
+            <button id="btn-sail"
+                    class="bg-red-500 hover:bg-red-600 text-black rounded-xl shadow-md border-2 border-black py-2 w-24 md:w-32
+           disabled:bg-red-300 disabled:border-gray-500 disabled:text-gray-700"
+                    disabled>
+                Sail Away
+            </button><span class="text-xl self-center">⛵️</span>
+        </div>
+    </section>
+
+    <!-- Inventory section -->
+    <section class="col-span-3 bg-sky-300 rounded-md p-4">
+        <!-- <h2 class="text-xl font-bold mb-4">Items</h2> -->
+        <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <!-- left div & tool card -->
+            <article class="bg-white/80 border-2 border-black rounded-lg shadow p-4 flex flex-col items-center text-center min-h-[18rem]">
+                <!-- no tool picked, default case-->
+                <p id="tool-detail-empty" class="text-sm text-neutral-600">
+                    Select a tool in the list to see details
+                </p>
+                <!-- hidden state/stats until item is selected in drop-down -->
+                <div id="tool-detail" class="hidden w-full">
+                    <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-start">
+                        <!-- left side with text -->
+                        <div class="space-y-3">
+                            <h3 id="tool-title" class="text-lg font-semibold">Item name</h3>
+
+                            <div id="tool-desc" class="text-left">
+                                <h4 class="text-sm font-semibold">Description</h4>
+                                <p class="text-sm"></p>
+                            </div>
+
+                            <div class="text-left">
+                                <h4 class="text-sm font-semibold">Requirements</h4>
+                                <ul id="tool-reqs" class="list-disc list-inside text-sm"></ul>
+                            </div>
+                        </div>
+
+                        <!-- right side with the tool image -->
+                        <div class="flex justify-center md:justify-end">
+                            <img id="tool-image"
+                                 alt=""
+                                 class="w-28 h-28 md:w-36 md:h-36 object-contain bg-white border-2 border-black rounded-xl" />
+                        </div>
+                    </div>
+                </div>
+
+            </article>
+
+            <!-- right card -->
+            <aside class="p-4 w-full">
+                <div class="grid grid-cols-3 gap-4 items-center">
+                    <!-- Row 1 -->
+                    <label for="tool-select" class="col-span-1 text-sm font-medium">
+                        Choose an item to craft:
+                    </label>
+                    <select id="tool-select" class="col-span-1 rounded border border-2 border-black px-2 py-1 text-sm">
+                        <option value="">Select an item to craft</option>
+                    </select>
+                    <!-- Row 2? -->
+                    <button id="craft-btn"
+                            class="col-span-1 row-start-2 col-start-1 bg-red-500 hover:bg-red-600 text-black
+                            rounded-xl shadow-md border-2 border-black py-2 px-4 w-auto transition disabled-look">
+                        Craft
+                    </button>
+                    <span id="craft-error" class="text-sm text-red-600 hidden"></span>
+                </div>
+            </aside>
+        </div>
+        <!--
+        <template id="tool-stuff">
+            <li>
+                <button type="button"
+                        class="w-full text-left flex items-center gap-3 px-2 py-2 hover:bg-neutral-100 rounded">
+                    <img class="w-8 h-8>
+                    <div class="min-w-0">
+                        <div class="font-medium truncate"></div>
+                        <div class="text-xs text-neutral-600 truncate"></div>
+                    </div>
+                </button>
+            </li>
+        </template>
+        -->
+    </section>
+
+</div>
+</body>
+</html>
